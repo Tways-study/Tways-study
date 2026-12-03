@@ -24,5 +24,5 @@
 <a href="https://github.com/Tways-study/Basa"><img src="assets/project-3.svg" width="49%" alt="Basa"></a>
 </p>
 
-<img src="assets/activity.svg" width="100%" alt="Activity: 128-day current streak, 2320 contributions this year">
+<img src="assets/activity.svg" width="100%" alt="Activity: 128-day current streak, 2321 contributions this year">
 
