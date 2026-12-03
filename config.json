@@ -1,0 +1,19 @@
+{
+  "login": "tways-study",
+  "name": "Theodore Samuel Navarro",
+  "signName": "Theodore Samuel",
+  "tagline": "Applied AI Full-Stack Engineer. Working on mouStache right now.",
+  "city": "Iloilo City",
+  "latitude": 10.7202,
+  "longitude": 122.5621,
+  "timezone": "Asia/Manila",
+  "website": "",
+  "avatar": "art/avatar.webp",
+  "featured": ["mouStache", "k-the-pixel-cat", "MedMinder", "Basa"],
+  "doodles": {
+    "mouStache": "clipboard",
+    "k-the-pixel-cat": "cat",
+    "MedMinder": "pills",
+    "Basa": "chart"
+  }
+}

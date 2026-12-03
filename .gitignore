@@ -1,0 +1,5 @@
+.playwright-mcp/
+*.mp4
+pfp 4.webp
+node_modules/
+.env*
