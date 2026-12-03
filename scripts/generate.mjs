@@ -230,7 +230,6 @@ ${card(d.projects[3], 3)}
 
 <img src="assets/activity.svg" width="100%" alt="Activity: ${d.currentStreak}-day current streak, ${d.thisYear} contributions this year">
 
-<sub>Sketched by hand, redrawn every 6 hours by a GitHub Action.</sub>
 `;
 }
 

@@ -26,4 +26,3 @@
 
 <img src="assets/activity.svg" width="100%" alt="Activity: 128-day current streak, 2320 contributions this year">
 
-<sub>Sketched by hand, redrawn every 6 hours by a GitHub Action.</sub>
