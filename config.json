@@ -2,18 +2,52 @@
   "login": "tways-study",
   "name": "Theodore Samuel Navarro",
   "signName": "Theodore Samuel",
-  "tagline": "Applied AI Full-Stack Engineer. Working on mouStache right now.",
   "city": "Iloilo City",
   "latitude": 10.7202,
   "longitude": 122.5621,
   "timezone": "Asia/Manila",
-  "website": "",
-  "avatar": "art/avatar.webp",
-  "featured": ["mouStache", "k-the-pixel-cat", "MedMinder", "Basa"],
-  "doodles": {
-    "mouStache": "clipboard",
-    "k-the-pixel-cat": "cat",
-    "MedMinder": "pills",
-    "Basa": "chart"
-  }
+  "positioning": "Applied AI full-stack engineer in Iloilo City, building local-first tools and AI apps that keep a person in control.",
+  "links": [
+    { "label": "Portfolio", "url": "https://webportfolio-two-phi.vercel.app/" },
+    { "label": "LinkedIn", "url": "https://www.linkedin.com/in/theodore-samuel-navarro-b10018415/" },
+    { "label": "GitHub", "url": "https://github.com/Tways-study?tab=repositories" }
+  ],
+  "projects": [
+    {
+      "name": "mouStache",
+      "shot": "art/shots/moustache.png",
+      "summary": "A local-first clipboard manager for IT students: a Chrome/Edge side panel plus a desktop app. It tags what you copy and keeps it on your device.",
+      "outcome": "Version 0.2.0 (pre-release). The extension is feature-complete, and the desktop app has had a security review.",
+      "demo": { "label": "Website", "url": "https://tways-study.github.io/mouStache/" }
+    },
+    {
+      "name": "k-the-pixel-cat",
+      "shot": "art/shots/k-the-pixel-cat.png",
+      "summary": "An interactive pixel-art cat for portfolios that walks along your page, jumps onto your headings and reacts to visitors.",
+      "outcome": "One web component with 18 states, zero dependencies, about 16 KB gzipped.",
+      "demo": { "label": "Live demo", "url": "https://tways-study.github.io/k-the-pixel-cat/" }
+    },
+    {
+      "name": "MedMinder",
+      "shot": "art/shots/medminder.png",
+      "summary": "A medicine inventory tracker for pharmacists and clinics, started after pharmacists told me how hard expiry dates are to track by hand.",
+      "outcome": "Deployed with expiry tiers, low-stock flags and a weekly email digest.",
+      "demo": { "label": "Live app", "url": "https://med-minder-teal.vercel.app" }
+    },
+    {
+      "name": "Basa",
+      "shot": "art/shots/basa.png",
+      "summary": "Digitizes paper clinic charts: two AI models read each region and a person settles every disagreement. Our Meta Global AI Developer Hackathon entry, built on synthetic data.",
+      "outcome": "On a held-out run of 252 fields, it flagged 3 of the main reader's 6 errors for a person. We don't claim it beats a single read on accuracy.",
+      "demo": { "label": "Live app", "url": "https://basa-chi.vercel.app" }
+    }
+  ],
+  "practices": [
+    { "title": "Check every push", "text": "MedMinder runs type checks, lint and tests in CI." },
+    { "title": "Test the built product", "text": "mouStache has Playwright end-to-end tests that drive the real extension and the Electron app." },
+    { "title": "Measure AI on held-out data", "text": "Basa's prompts were tuned on a dev set, frozen, then run once on unseen charts." },
+    { "title": "Write down the limits", "text": "Security findings that aren't fixed and claims I can't support are stated in the docs." },
+    { "title": "Build for everyone", "text": "K respects reduced motion and works by keyboard. MedMinder never shows status by colour alone." }
+  ],
+  "stack": ["TypeScript", "React", "Next.js", "Tailwind CSS", "Convex", "Supabase", "Electron", "Python", "Vitest", "Playwright"]
 }

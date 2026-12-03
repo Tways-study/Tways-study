@@ -3,22 +3,61 @@
 
 <img src="assets/scene.svg" width="100%" alt="A pixel-art jeepney with Theodore Samuel on its roof sign driving through Iloilo City, with live weather in the sky, the local time, recent commits on its route board, and a cat riding on the roof.">
 
+<p><b>Applied AI full-stack engineer in Iloilo City, building local-first tools and AI apps that keep a person in control.</b></p>
+
+<p><a href="https://webportfolio-two-phi.vercel.app/">Portfolio</a> · <a href="https://www.linkedin.com/in/theodore-samuel-navarro-b10018415/">LinkedIn</a> · <a href="https://github.com/Tways-study?tab=repositories">GitHub</a></p>
+
 </div>
 
-<sub>A jeepney ride through Iloilo City: the sky shows the weather there, the clock shows the local time when it was last drawn, the route board types out my latest commits, and the stripes along the side are the languages I write.</sub>
+<img src="assets/heading-projects.svg" width="100%" alt="Projects">
 
-[GitHub](https://github.com/tways-study)
+<table>
+<tr>
+<td width="42%" valign="top"><a href="https://tways-study.github.io/mouStache/"><img src="art/shots/moustache.png" width="100%" alt="Screenshot of mouStache"></a></td>
+<td valign="top">
+<h3>mouStache</h3>
+<p>A local-first clipboard manager for IT students: a Chrome/Edge side panel plus a desktop app. It tags what you copy and keeps it on your device.</p>
+<p><b>Outcome:</b> Version 0.2.0 (pre-release). The extension is feature-complete, and the desktop app has had a security review.</p>
+<p><a href="https://tways-study.github.io/mouStache/">Website</a> · <a href="https://github.com/Tways-study/mouStache">Code</a></p>
+</td>
+</tr>
+<tr>
+<td width="42%" valign="top"><a href="https://tways-study.github.io/k-the-pixel-cat/"><img src="art/shots/k-the-pixel-cat.png" width="100%" alt="Screenshot of k-the-pixel-cat"></a></td>
+<td valign="top">
+<h3>k-the-pixel-cat</h3>
+<p>An interactive pixel-art cat for portfolios that walks along your page, jumps onto your headings and reacts to visitors.</p>
+<p><b>Outcome:</b> One web component with 18 states, zero dependencies, about 16 KB gzipped.</p>
+<p><a href="https://tways-study.github.io/k-the-pixel-cat/">Live demo</a> · <a href="https://github.com/Tways-study/k-the-pixel-cat">Code</a></p>
+</td>
+</tr>
+<tr>
+<td width="42%" valign="top"><a href="https://med-minder-teal.vercel.app"><img src="art/shots/medminder.png" width="100%" alt="Screenshot of MedMinder"></a></td>
+<td valign="top">
+<h3>MedMinder</h3>
+<p>A medicine inventory tracker for pharmacists and clinics, started after pharmacists told me how hard expiry dates are to track by hand.</p>
+<p><b>Outcome:</b> Deployed with expiry tiers, low-stock flags and a weekly email digest.</p>
+<p><a href="https://med-minder-teal.vercel.app">Live app</a> · <a href="https://github.com/Tways-study/MedMinder">Code</a></p>
+</td>
+</tr>
+<tr>
+<td width="42%" valign="top"><a href="https://basa-chi.vercel.app"><img src="art/shots/basa.png" width="100%" alt="Screenshot of Basa"></a></td>
+<td valign="top">
+<h3>Basa</h3>
+<p>Digitizes paper clinic charts: two AI models read each region and a person settles every disagreement. Our Meta Global AI Developer Hackathon entry, built on synthetic data.</p>
+<p><b>Outcome:</b> On a held-out run of 252 fields, it flagged 3 of the main reader&#39;s 6 errors for a person. We don&#39;t claim it beats a single read on accuracy.</p>
+<p><a href="https://basa-chi.vercel.app">Live app</a> · <a href="https://github.com/Tways-study/Basa">Code</a></p>
+</td>
+</tr>
+</table>
 
-<img src="assets/about.svg" width="100%" alt="About Theodore Samuel Navarro: a pixel portrait of him smiling at his laptop, with his tagline">
+<img src="assets/heading-build.svg" width="100%" alt="How I build and verify">
 
-<img src="assets/projects-heading.svg" width="100%" alt="Projects">
+- **Check every push.** MedMinder runs type checks, lint and tests in CI.
+- **Test the built product.** mouStache has Playwright end-to-end tests that drive the real extension and the Electron app.
+- **Measure AI on held-out data.** Basa's prompts were tuned on a dev set, frozen, then run once on unseen charts.
+- **Write down the limits.** Security findings that aren't fixed and claims I can't support are stated in the docs.
+- **Build for everyone.** K respects reduced motion and works by keyboard. MedMinder never shows status by colour alone.
 
-<p>
-<a href="https://github.com/Tways-study/mouStache"><img src="assets/project-0.svg" width="49%" alt="mouStache"></a>
-<a href="https://github.com/Tways-study/k-the-pixel-cat"><img src="assets/project-1.svg" width="49%" alt="k-the-pixel-cat"></a>
-</p>
-<p>
-<a href="https://github.com/Tways-study/MedMinder"><img src="assets/project-2.svg" width="49%" alt="MedMinder"></a>
-<a href="https://github.com/Tways-study/Basa"><img src="assets/project-3.svg" width="49%" alt="Basa"></a>
-</p>
+<img src="assets/heading-stack.svg" width="100%" alt="Stack">
 
+<code>TypeScript</code> · <code>React</code> · <code>Next.js</code> · <code>Tailwind CSS</code> · <code>Convex</code> · <code>Supabase</code> · <code>Electron</code> · <code>Python</code> · <code>Vitest</code> · <code>Playwright</code>
