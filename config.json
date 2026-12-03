@@ -6,11 +6,11 @@
   "latitude": 10.7202,
   "longitude": 122.5621,
   "timezone": "Asia/Manila",
-  "positioning": "Applied AI full-stack engineer in Iloilo City, building local-first tools and AI apps that keep a person in control.",
+  "positioning": "I build local-first tools and AI apps that keep a person in control.",
   "links": [
     { "label": "Portfolio", "url": "https://webportfolio-two-phi.vercel.app/" },
     { "label": "LinkedIn", "url": "https://www.linkedin.com/in/theodore-samuel-navarro-b10018415/" },
-    { "label": "GitHub", "url": "https://github.com/Tways-study?tab=repositories" }
+    { "label": "twicenavarro23@gmail.com", "url": "mailto:twicenavarro23@gmail.com" }
   ],
   "projects": [
     {
@@ -37,10 +37,14 @@
     {
       "name": "Basa",
       "shot": "art/shots/basa.png",
-      "summary": "Digitizes paper clinic charts: two AI models read each region and a person settles every disagreement. Our Meta Global AI Developer Hackathon entry, built on synthetic data.",
-      "outcome": "On a held-out run of 252 fields, it flagged 3 of the main reader's 6 errors for a person. We don't claim it beats a single read on accuracy.",
+      "summary": "Digitizes paper clinic charts: two AI models read each region and a person settles every disagreement. Built for the Meta Global AI Developer Hackathon on synthetic data.",
+      "role": "Team hackathon entry. I built most of the app: capture, the two-reader pipeline and the review screen.",
+      "outcome": "On 252 unseen fields, the main reader made 6 errors; disagreement flagging caught 3 for human review. 10 fields (4%) were flagged in total. Not shown to beat a single read on accuracy.",
       "demo": { "label": "Live app", "url": "https://basa-chi.vercel.app" }
     }
+  ],
+  "teamWork": [
+    { "name": "Gilayon", "url": "https://github.com/Alexander-Tolosa/Gilayon", "summary": "a clinic system, our team entry for Hackiloilo 2026", "role": "I wrote most of the app, from the backend and offline sync to the front-desk and doctor flows." }
   ],
   "practices": [
     { "title": "Check every push", "text": "MedMinder runs type checks, lint and tests in CI." },

@@ -3,9 +3,9 @@
 
 <img src="assets/scene.svg" width="100%" alt="A pixel-art jeepney with Theodore Samuel on its roof sign driving through Iloilo City, with live weather in the sky, the local time, recent commits on its route board, and a cat riding on the roof.">
 
-<p><b>Applied AI full-stack engineer in Iloilo City, building local-first tools and AI apps that keep a person in control.</b></p>
+<p><b>I build local-first tools and AI apps that keep a person in control.</b></p>
 
-<p><a href="https://webportfolio-two-phi.vercel.app/">Portfolio</a> · <a href="https://www.linkedin.com/in/theodore-samuel-navarro-b10018415/">LinkedIn</a> · <a href="https://github.com/Tways-study?tab=repositories">GitHub</a></p>
+<p><a href="https://webportfolio-two-phi.vercel.app/">Portfolio</a> · <a href="https://www.linkedin.com/in/theodore-samuel-navarro-b10018415/">LinkedIn</a> · <a href="mailto:twicenavarro23@gmail.com">twicenavarro23@gmail.com</a></p>
 
 </div>
 
@@ -43,12 +43,15 @@
 <td width="42%" valign="top"><a href="https://basa-chi.vercel.app"><img src="art/shots/basa.png" width="100%" alt="Screenshot of Basa"></a></td>
 <td valign="top">
 <h3>Basa</h3>
-<p>Digitizes paper clinic charts: two AI models read each region and a person settles every disagreement. Our Meta Global AI Developer Hackathon entry, built on synthetic data.</p>
-<p><b>Outcome:</b> On a held-out run of 252 fields, it flagged 3 of the main reader&#39;s 6 errors for a person. We don&#39;t claim it beats a single read on accuracy.</p>
+<p>Digitizes paper clinic charts: two AI models read each region and a person settles every disagreement. Built for the Meta Global AI Developer Hackathon on synthetic data.</p>
+<p><b>My role:</b> Team hackathon entry. I built most of the app: capture, the two-reader pipeline and the review screen.</p>
+<p><b>Outcome:</b> On 252 unseen fields, the main reader made 6 errors; disagreement flagging caught 3 for human review. 10 fields (4%) were flagged in total. Not shown to beat a single read on accuracy.</p>
 <p><a href="https://basa-chi.vercel.app">Live app</a> · <a href="https://github.com/Tways-study/Basa">Code</a></p>
 </td>
 </tr>
 </table>
+
+<p><b>Also: <a href="https://github.com/Alexander-Tolosa/Gilayon">Gilayon</a></b>, a clinic system, our team entry for Hackiloilo 2026. I wrote most of the app, from the backend and offline sync to the front-desk and doctor flows.</p>
 
 <img src="assets/heading-build.svg" width="100%" alt="How I build and verify">
 

@@ -125,7 +125,7 @@ function readme() {
 <td valign="top">
 <h3>${esc(p.name)}</h3>
 <p>${esc(p.summary)}</p>
-<p><b>Outcome:</b> ${esc(p.outcome)}</p>
+${p.role ? `<p><b>My role:</b> ${esc(p.role)}</p>\n` : ''}<p><b>Outcome:</b> ${esc(p.outcome)}</p>
 <p><a href="${p.demo.url}">${esc(p.demo.label)}</a> · <a href="${repo}">Code</a></p>
 </td>
 </tr>`;
@@ -146,6 +146,8 @@ ${section('heading-projects', 'Projects')}
 <table>
 ${cfg.projects.map(project).join('\n')}
 </table>
+
+${(cfg.teamWork ?? []).map((t) => `<p><b>Also: <a href="${t.url}">${esc(t.name)}</a></b>, ${esc(t.summary)}. ${esc(t.role)}</p>`).join('\n')}
 
 ${section('heading-build', 'How I build and verify')}
 
