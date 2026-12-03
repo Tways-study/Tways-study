@@ -11,7 +11,7 @@
 
 <img src="assets/about.svg" width="100%" alt="About Theodore Samuel Navarro: a pixel portrait of him smiling at his laptop, with his tagline and GitHub numbers">
 
-<img src="assets/stats.svg" width="100%" alt="0 commits, 244 pull requests, 11 stars, 0-day best streak">
+<img src="assets/stats.svg" width="100%" alt="0 commits, 0 pull requests, 11 stars, 0-day best streak">
 
 <img src="assets/projects-heading.svg" width="100%" alt="Projects">
 
