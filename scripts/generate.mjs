@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scene } from './svg/scene.mjs';
-import { about, stats, heading, projectCard, activity } from './svg/cards.mjs';
+import { about, heading, projectCard } from './svg/cards.mjs';
 import { rng } from './svg/util.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -218,9 +218,7 @@ function readme(d) {
 
 ${links.join(' · ')}
 
-<img src="assets/about.svg" width="100%" alt="About ${cfg.name}: a pixel portrait of him smiling at his laptop, with his tagline and GitHub numbers">
-
-<img src="assets/stats.svg" width="100%" alt="${d.commits} commits, ${d.prs} pull requests, ${d.stars} stars, ${d.bestStreak}-day best streak">
+<img src="assets/about.svg" width="100%" alt="About ${cfg.name}: a pixel portrait of him smiling at his laptop, with his tagline">
 
 <img src="assets/projects-heading.svg" width="100%" alt="Projects">
 
@@ -232,8 +230,6 @@ ${card(d.projects[1], 1)}
 ${card(d.projects[2], 2)}
 ${card(d.projects[3], 3)}
 </p>
-
-<img src="assets/activity.svg" width="100%" alt="Activity: ${d.currentStreak}-day current streak, ${d.thisYear} contributions this year">
 
 `;
 }
@@ -250,10 +246,8 @@ while (d.projects.length < 4) d.projects.push({ name: '—', description: '', st
 const files = {
   'assets/scene.svg': scene({ weather, clock, commits: d.commitsRecent, languages: d.languages, displayName: cfg.signName, city: cfg.city.replace(/ City$/, '') }),
   'assets/about.svg': about(d),
-  'assets/stats.svg': stats(d),
   'assets/projects-heading.svg': heading('Projects'),
   ...Object.fromEntries(d.projects.map((p, i) => [`assets/project-${i}.svg`, projectCard(p, i)])),
-  'assets/activity.svg': activity(d),
   'README.md': readme(d),
 };
 

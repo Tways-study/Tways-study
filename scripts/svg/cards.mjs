@@ -1,5 +1,5 @@
 // Pixel-art cards: dark panels with notched corners and green "> TITLE" headings in the bitmap font.
-import { esc, trunc, wrap, P, HEAT, FONT, MONO, langColor, svgOpen } from './util.mjs';
+import { esc, trunc, wrap, P, FONT, MONO, langColor, svgOpen } from './util.mjs';
 import { Px, textWidth, TWINKLE_CSS } from './pixel.mjs';
 
 const UP_CSS = `.up{animation:up .6s steps(4) both}@keyframes up{from{opacity:0;transform:translateY(8px)}}`;
@@ -36,7 +36,7 @@ function spark(x, y, delay = 0) {
 export function about(d) {
   const W = 840, H = 200, AX = 664, AY = 28, S = 144;
   const tag = wrap(d.tagline, 64, 2);
-  const meta = `${d.city} · ${d.followers} followers · ${d.repos} repositories · ★ ${d.stars} stars`;
+  const meta = `${d.city} · ${d.repos} public repositories · ★ ${d.stars} stars`;
   const name = new Px(3);
   name.text(trunc(d.name, 26), 10, 56 / 3, P.text);
   const av = new Px(2);
@@ -51,50 +51,6 @@ export function about(d) {
     `<text x="30" y="${H - 26}" font-family="${MONO}" font-size="12" fill="${P.soft}">${esc(meta)}</text>` +
     av.svg() + img + spark(AX / 2 - 9, AY / 2 - 6, 0) + spark((AX + S) / 2 + 4, (AY + S) / 2 - 2, 1.3) +
     `</g></svg>`;
-}
-
-// ---------- Stats ----------
-const ICONS = {
-  commits: ['.......', '..###..', '.#...#.', '##...##', '.#...#.', '..###..', '.......'],
-  prs: ['.#...#.', '###.###', '.#...#.', '.#...#.', '.#..#..', '.#.#...', '###....'],
-  stars: ['...#...', '..###..', '#######', '.#####.', '..###..', '.##.##.', '.#...#.'],
-  streak: ['...#...', '..##...', '..###.#', '.#####.', '.##.##.', '.#...#.', '..###..'],
-};
-
-export function stats(d) {
-  const W = 840, H = 112;
-  const items = [
-    { v: d.commits, label: 'COMMITS', icon: 'commits' },
-    { v: d.prs, label: 'PULL REQS', icon: 'prs' },
-    { v: d.stars, label: 'STARS', icon: 'stars' },
-    { v: d.bestStreak, suffix: 'DAYS', label: 'BEST STREAK', icon: 'streak' },
-  ];
-  const N = 12, COL = 198, X0 = 34, S = 5, NY = 22;
-  let body = '';
-  const deco = new Px(2);
-  items.forEach((it, i) => {
-    const x = X0 + i * COL;
-    if (i) for (let y = 24; y < 92; y += 6) deco.r((x - 16) / 2, y / 2, 1, 1, P.edge);
-    deco.sprite(ICONS[it.icon], { '#': P.green }, x / 2, 76 / 2);
-    for (let k = 1; k <= N; k++) {
-      const v = Math.round((it.v * k) / N).toLocaleString('en-US');
-      const px = new Px(S);
-      const tw = px.text(v, x / S, NY / S, P.text);
-      body += px.svg(`class="${k === N ? 'cl' : 'cf'}" style="animation-delay:${(0.35 + k * 0.07).toFixed(2)}s"`);
-      if (k === N && it.suffix) {
-        const sx = new Px(2);
-        sx.text(it.suffix, (x + tw * S + 8) / 2, (NY + 21) / 2, P.soft);
-        body += sx.svg();
-      }
-    }
-    body += `<text x="${x + 22}" y="89" font-family="${FONT}" font-size="11.5" font-weight="700" letter-spacing="1.6" fill="${P.soft}">${it.label}</text>`;
-  });
-  const css = `${UP_CSS}
-.cf{opacity:0;animation:blip .09s step-end}@keyframes blip{0%,100%{opacity:1}}
-.cl{animation:hold .01s step-end backwards}@keyframes hold{from,to{opacity:0}}
-@media (prefers-reduced-motion: reduce){.cf{display:none}}`;
-  return svgOpen(W, H, `Stats: ${items.map((i) => `${i.v} ${i.label.toLowerCase()}`).join(', ')}`, css) +
-    `<g class="up" style="animation-delay:.15s">${frame(W, H)}${deco.svg()}${body}</g></svg>`;
 }
 
 // ---------- Section heading ----------
@@ -162,39 +118,5 @@ export function projectCard(p, index) {
     desc.map((t, i) => `<text x="122" y="${64 + i * 17}" font-family="${FONT}" font-size="12.5" fill="#aab4bf">${esc(t)}</text>`).join('') +
     stars.svg() +
     `<text x="${W - 24}" y="129" text-anchor="end" font-family="${FONT}" font-size="12.5" font-weight="600" fill="${P.soft}">${esc(lang)}</text>` +
-    `</g></svg>`;
-}
-
-// ---------- Activity ----------
-export function activity(d) {
-  const W = 840, H = 236;
-  const weeks = d.weeks; // 26 arrays of 7 levels (null = no day)
-  const cell = 14, gap = 3, x0 = 30, y0 = 58;
-  let grid = '';
-  weeks.forEach((wk, col) => wk.forEach((lvl, row) => {
-    if (lvl == null) return;
-    const delay = (0.3 + (col + row) * 0.025).toFixed(2);
-    grid += `<rect class="hc" x="${x0 + col * (cell + gap)}" y="${y0 + row * (cell + gap)}" width="${cell}" height="${cell}" fill="${HEAT[lvl]}" style="animation-delay:${delay}s"/>`;
-  }));
-  const ly = y0 + 7 * (cell + gap) + 12;
-  const legend =
-    `<text x="${x0}" y="${ly + 10}" font-family="${FONT}" font-size="11.5" fill="${P.soft}">less</text>` +
-    HEAT.map((h, i) => `<rect x="${x0 + 32 + i * 15}" y="${ly}" width="11" height="11" fill="${h}"/>`).join('') +
-    `<text x="${x0 + 32 + 5 * 15 + 4}" y="${ly + 10}" font-family="${FONT}" font-size="11.5" fill="${P.soft}">more</text>`;
-  const sx = 520;
-  const deco = new Px(2);
-  for (let y = 30; y < H - 26; y += 6) deco.r((sx - 26) / 2, y / 2, 1, 1, P.edge);
-  const days = (n) => `${n.toLocaleString('en-US')} DAY${n === 1 ? '' : 'S'}`;
-  const stat = (label, value, y, delay) => {
-    const v = new Px(3);
-    v.text(value, sx / 3, (y + 10) / 3, P.text);
-    return `<g class="up" style="animation-delay:${delay}s"><text x="${sx}" y="${y}" font-family="${FONT}" font-size="11.5" font-weight="700" letter-spacing="1.6" fill="${P.soft}">${label}</text>${v.svg()}</g>`;
-  };
-  const css = `${UP_CSS}${CURSOR_CSS}
-.hc{transform-box:fill-box;transform-origin:center;animation:pop .4s steps(3) both}@keyframes pop{from{opacity:0;transform:scale(.4)}}`;
-  const plain = (n) => `${n.toLocaleString('en-US')} day${n === 1 ? '' : 's'}`;
-  return svgOpen(W, H, `Activity: current streak ${plain(d.currentStreak)}, best streak ${plain(d.bestStreak)}, ${d.thisYear} contributions this year`, css) +
-    `<g class="up" style="animation-delay:.25s">${frame(W, H)}` + title('ACTIVITY', 30, 26) + grid + legend + deco.svg() +
-    stat('CURRENT STREAK', days(d.currentStreak), 62, 0.5) + stat('BEST STREAK', days(d.bestStreak), 120, 0.65) + stat('THIS YEAR', d.thisYear.toLocaleString('en-US'), 178, 0.8) +
     `</g></svg>`;
 }
