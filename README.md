@@ -11,7 +11,7 @@
 
 <img src="assets/about.svg" width="100%" alt="About Theodore Samuel Navarro: a hand-drawn portrait of him smiling at his laptop, with his tagline and GitHub numbers">
 
-<img src="assets/stats.svg" width="100%" alt="893 commits, 244 pull requests, 11 stars, 128-day best streak">
+<img src="assets/stats.svg" width="100%" alt="893 commits, 148 pull requests, 11 stars, 128-day best streak">
 
 <img src="assets/projects-heading.svg" width="100%" alt="Projects">
 
@@ -24,6 +24,6 @@
 <a href="https://github.com/Tways-study/Basa"><img src="assets/project-3.svg" width="49%" alt="Basa"></a>
 </p>
 
-<img src="assets/activity.svg" width="100%" alt="Activity: 128-day current streak, 2319 contributions this year">
+<img src="assets/activity.svg" width="100%" alt="Activity: 128-day current streak, 2320 contributions this year">
 
 <sub>Sketched by hand, redrawn every 6 hours by a GitHub Action.</sub>
