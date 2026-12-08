@@ -6,6 +6,7 @@
   "latitude": 10.7202,
   "longitude": 122.5621,
   "timezone": "Asia/Manila",
+  "bio": "Sketching ideas into working software. Applied AI full-stack engineer from Iloilo City. Working on Gilayon right now.",
   "positioning": "I build local-first tools and AI apps that keep a person in control.",
   "links": [
     { "label": "Portfolio", "url": "https://webportfolio-two-phi.vercel.app/" },

@@ -1,30 +1,19 @@
 {
+  "login": "tways-study",
+  "bio": "Sketching ideas into working software. Applied AI full-stack engineer from Iloilo City. Working on Gilayon right now.",
   "followers": 16,
-  "repos": 28,
+  "repos": 29,
   "stars": 11,
-  "commits": 891,
-  "prs": 147,
-  "currentStreak": 127,
-  "bestStreak": 127,
-  "thisYear": 2316,
-  "weather": { "kind": "rain", "label": "rain", "temp": 26, "isDay": false },
-  "commits_recent": [
-    { "oid": "a3f9c21", "msg": "feat: side panel quick paste" },
-    { "oid": "7be04d8", "msg": "fix: cat blinks on hover" },
-    { "oid": "e12aa90", "msg": "chore: bump deps" }
+  "list": [
+    { "name": "mouStache", "url": "https://github.com/Tways-study/mouStache", "description": "A local-first clipboard manager for IT students", "stars": 5, "language": "TypeScript" },
+    { "name": "k-the-pixel-cat", "url": "https://github.com/Tways-study/k-the-pixel-cat", "description": "K the pixel cat: an interactive pixel-art cat for web portfolios", "stars": 5, "language": "HTML" },
+    { "name": "Gilayon", "url": "https://github.com/Alexander-Tolosa/Gilayon", "description": "Hackathon Entry for Hackiloilo 2026", "stars": 2, "language": "JavaScript" }
   ],
   "languages": [
-    { "name": "JavaScript", "color": "#f1e05a" },
-    { "name": "TypeScript", "color": "#3178c6" },
-    { "name": "Python", "color": "#3572A5" },
-    { "name": "CSS", "color": "#563d7c" },
-    { "name": "HTML", "color": "#e34c26" },
-    { "name": "Shell", "color": "#89e051" }
-  ],
-  "projects": [
-    { "name": "mouStache", "description": "A local-first clipboard manager for IT students: a Chrome/Edge side panel plus a Windows desktop app.", "stars": 5, "language": "TypeScript", "languageColor": "#3178c6", "url": "https://github.com/tways-study/mouStache" },
-    { "name": "k-the-pixel-cat", "description": "K the pixel cat: an interactive pixel-art cat for web portfolios. One web component, zero dependencies.", "stars": 5, "language": "HTML", "languageColor": "#e34c26", "url": "https://github.com/tways-study/k-the-pixel-cat" },
-    { "name": "MedMinder", "description": "A personal medicine inventory tracker for pharmacists and clinics. Track stock levels and expiry dates.", "stars": 0, "language": "TypeScript", "languageColor": "#3178c6", "url": "https://github.com/tways-study/MedMinder" },
-    { "name": "Basa", "description": "Basa digitizes paper clinic charts: offline capture, segmentation, two independent AI passes.", "stars": 0, "language": "TypeScript", "languageColor": "#3178c6", "url": "https://github.com/tways-study/Basa" }
+    { "name": "JavaScript", "size": 61 },
+    { "name": "TypeScript", "size": 30 },
+    { "name": "CSS", "size": 3 },
+    { "name": "Python", "size": 2 },
+    { "name": "HTML", "size": 2 }
   ]
 }

@@ -1,47 +1,20 @@
 #!/usr/bin/env node
-// Builds the animated SVGs in assets/ and README.md from live GitHub + weather data.
+// Builds the SVG cards in assets/ and README.md from live GitHub data.
 //   node scripts/generate.mjs            live (needs GH_TOKEN or GITHUB_TOKEN)
 //   node scripts/generate.mjs --fixture  offline, from scripts/fixtures/sample.json
 // If live data can't be fetched the script exits non-zero before writing anything,
-// so the SVGs already in the repo stay as they are.
+// so the files already in the repo stay as they are.
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { scene } from './svg/scene.mjs';
-import { heading } from './svg/cards.mjs';
-import { esc } from './svg/util.mjs';
+import { hero, pilot, missions, powerups, flightlog } from './svg/signal.mjs';
+import { esc, rng } from './svg/util.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cfg = JSON.parse(await fs.readFile(path.join(ROOT, 'config.json'), 'utf8'));
 const FIXTURE = process.argv.includes('--fixture');
-// Fixture-only preview overrides: --weather=clear|cloudy|rain|storm and --day.
-const arg = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split('=')[1];
-
-// ---------------- weather ----------------
-function weatherKind(code) {
-  if ([95, 96, 99].includes(code)) return ['storm', 'thunderstorm'];
-  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return ['rain', 'rain'];
-  if (code === 0 || code === 1) return ['clear', 'clear'];
-  if (code === 45 || code === 48) return ['cloudy', 'fog'];
-  return ['cloudy', 'cloudy'];
-}
-
-async function fetchWeather() {
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${cfg.latitude}&longitude=${cfg.longitude}` +
-    `&current=temperature_2m,weather_code,is_day&timezone=${encodeURIComponent(cfg.timezone)}`;
-  try {
-    const res = await fetch(url, { headers: { 'User-Agent': 'profile-readme-generator' } });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const { current } = await res.json();
-    const [kind, label] = weatherKind(current.weather_code);
-    return { kind, label, temp: current.temperature_2m, isDay: current.is_day === 1 };
-  } catch (e) {
-    // Weather is decoration: fall back to a calm night instead of failing the run.
-    console.warn(`weather unavailable (${e.message}); using fallback`);
-    return { kind: 'clear', label: 'clear', temp: 27, isDay: false };
-  }
-}
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: cfg.timezone }).format(new Date()); // YYYY-MM-DD
 
 // ---------------- github ----------------
 async function gql(query, variables) {
@@ -57,24 +30,48 @@ async function gql(query, variables) {
   return json.data;
 }
 
+const REPO = 'name url description stargazerCount pushedAt primaryLanguage { name color }';
+const LEVELS = ['NONE', 'FIRST_QUARTILE', 'SECOND_QUARTILE', 'THIRD_QUARTILE', 'FOURTH_QUARTILE'];
+
+const toRepo = (r) => ({
+  name: r.name, url: r.url, description: r.description, stars: r.stargazerCount, pushedAt: r.pushedAt,
+  language: r.primaryLanguage?.name, color: r.primaryLanguage?.color,
+});
+
 async function fetchGitHub() {
-  const data = await gql(`
+  const { user: u } = await gql(`
     query($login: String!) {
       user(login: $login) {
-        login
+        login bio
+        followers { totalCount }
+        all: repositories(ownerAffiliations: OWNER, privacy: PUBLIC) { totalCount }
         owned: repositories(first: 100, ownerAffiliations: OWNER, privacy: PUBLIC, isFork: false) {
-          nodes { languages(first: 8, orderBy: {field: SIZE, direction: DESC}) { edges { size node { name color } } } }
+          nodes { ${REPO} languages(first: 8, orderBy: {field: SIZE, direction: DESC}) { edges { size node { name color } } } }
         }
-        recent: repositories(first: 6, ownerAffiliations: OWNER, privacy: PUBLIC, orderBy: {field: PUSHED_AT, direction: DESC}) {
-          nodes { defaultBranchRef { target { ... on Commit {
-            history(first: 3) { nodes { abbreviatedOid messageHeadline committedDate author { user { login } } } }
-          } } } }
-        }
+        contributionsCollection { contributionYears }
       }
     }`, { login: cfg.login });
-
-  const u = data.user;
   if (!u) throw new Error(`GitHub user ${cfg.login} not found`);
+
+  // every year of contributions, so streaks can cross New Year
+  const years = u.contributionsCollection.contributionYears;
+  const calendar = years.map((y) => `y${y}: contributionsCollection(from: "${y}-01-01T00:00:00Z", to: "${y}-12-31T23:59:59Z") {
+    contributionCalendar { weeks { contributionDays { date weekday contributionCount contributionLevel } } } }`).join('\n');
+  const history = (await gql(`query($login: String!) { user(login: $login) { ${calendar} } }`, { login: cfg.login })).user;
+  const days = new Map();
+  for (const y of Object.values(history)) {
+    for (const d of y.contributionCalendar.weeks.flatMap((w) => w.contributionDays)) {
+      if (d.date <= today) days.set(d.date, { date: d.date, weekday: d.weekday, count: d.contributionCount, level: Math.max(0, LEVELS.indexOf(d.contributionLevel)) });
+    }
+  }
+
+  // team repositories listed in config.json count as missions too
+  const team = [];
+  for (const t of cfg.teamWork ?? []) {
+    const [owner, name] = new URL(t.url).pathname.slice(1).split('/');
+    const { repository } = await gql(`query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { ${REPO} } }`, { owner, name });
+    if (repository) team.push(toRepo(repository));
+  }
 
   const langs = new Map();
   for (const repo of u.owned.nodes) {
@@ -85,83 +82,90 @@ async function fetchGitHub() {
     }
   }
 
-  const login = u.login.toLowerCase();
-  const commits = u.recent.nodes
-    .flatMap((r) => r.defaultBranchRef?.target?.history?.nodes ?? [])
-    .filter((c) => !c.author?.user || c.author.user.login.toLowerCase() === login)
-    .sort((a, b) => b.committedDate.localeCompare(a.committedDate));
-
   return {
-    commitsRecent: commits.slice(0, 3).map((c) => ({ oid: c.abbreviatedOid, msg: c.messageHeadline })),
-    languages: [...langs.values()].sort((a, b) => b.size - a.size).slice(0, 7),
+    login: u.login,
+    bio: u.bio,
+    followers: u.followers.totalCount,
+    repos: u.all.totalCount,
+    stars: u.owned.nodes.reduce((n, r) => n + r.stargazerCount, 0),
+    list: [...u.owned.nodes.map(toRepo).filter((r) => r.name.toLowerCase() !== cfg.login.toLowerCase()), ...team],
+    languages: [...langs.values()],
+    days: [...days.values()].sort((a, b) => a.date.localeCompare(b.date)),
   };
 }
 
 // ---------------- fixture ----------------
 async function loadFixture() {
   const f = JSON.parse(await fs.readFile(path.join(ROOT, 'scripts/fixtures/sample.json'), 'utf8'));
-  const weather = { ...f.weather };
-  if (arg('weather')) Object.assign(weather, { kind: arg('weather'), label: arg('weather') === 'storm' ? 'thunderstorm' : arg('weather') });
-  if (process.argv.includes('--day')) weather.isDay = true;
-  return { ...f, weather, commitsRecent: f.commits_recent };
+  const rand = rng('days'), end = Date.parse(`${today}T00:00:00Z`);
+  f.days = Array.from({ length: 430 }, (_, i) => {
+    const d = new Date(end - (429 - i) * 864e5);
+    const level = i < 297 ? (rand() < 0.35 ? 1 + Math.floor(rand() * 2) : 0) : 1 + Math.floor(rand() * 4);
+    return { date: d.toISOString().slice(0, 10), weekday: d.getUTCDay(), count: level * 3, level };
+  });
+  return f;
 }
 
-// ---------------- render ----------------
-// Order: banner, positioning and links, projects, how I build, stack.
-const section = (file, title) => `<img src="assets/${file}.svg" width="100%" alt="${title}">`;
+// ---------------- numbers ----------------
+function summarize(data) {
+  const weeks = [];
+  for (const d of data.days) {
+    if (!weeks.length || d.weekday === 0) weeks.push([]);
+    weeks.at(-1).push(d);
+  }
+  let best = 0, run = 0;
+  for (const d of data.days) {
+    run = d.count ? run + 1 : 0;
+    best = Math.max(best, run);
+  }
+  // today may still be empty without breaking the streak
+  const past = data.days.at(-1)?.count ? data.days : data.days.slice(0, -1);
+  let streak = 0;
+  for (let i = past.length - 1; i >= 0 && past[i].count; i--) streak++;
 
-function readme() {
-  const links = cfg.links.map((l) => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join(' · ');
-  const project = (p) => {
-    const repo = `https://github.com/Tways-study/${p.name}`;
-    return `<tr>
-<td width="42%" valign="top"><a href="${p.demo.url}"><img src="${p.shot}" width="100%" alt="Screenshot of ${esc(p.name)}"></a></td>
-<td valign="top">
-<h3>${esc(p.name)}</h3>
-<p>${esc(p.summary)}</p>
-${p.role ? `<p><b>My role:</b> ${esc(p.role)}</p>\n` : ''}<p><b>Outcome:</b> ${esc(p.outcome)}</p>
-<p><a href="${p.demo.url}">${esc(p.demo.label)}</a> · <a href="${repo}">Code</a></p>
-</td>
-</tr>`;
-  };
+  const year = +today.slice(0, 4);
+  const score = data.days.filter((d) => d.date.startsWith(`${year}-`)).reduce((n, d) => n + d.count, 0);
+  const total = data.languages.reduce((n, l) => n + l.size, 0) || 1;
+  const languages = [...data.languages].sort((a, b) => b.size - a.size).slice(0, 5).map((l) => ({ ...l, share: (l.size / total) * 100 }));
+  const list = [...data.list].sort((a, b) => b.stars - a.stars || String(b.pushedAt).localeCompare(String(a.pushedAt))).slice(0, 6);
+  return { ...data, weeks, best, streak, year, score, languages, list };
+}
+
+// ---------------- readme ----------------
+const img = (file, alt) => `<img src="assets/${file}.svg" width="100%" alt="${esc(alt)}">`;
+const link = (label, url) => `<a href="${esc(url)}">${esc(label)}</a>`;
+
+function readme(d) {
   return `<!-- Generated by scripts/generate.mjs. Edit config.json, not this file. -->
-<div align="center">
+${img('hero', `${cfg.name}'s contribution grid: ${d.score} contributions in ${d.year}, ${d.streak} day streak`)}
 
-<img src="assets/scene.svg" width="100%" alt="A pixel-art cozy room: a MacBook typing out recent commits, a window showing live ${cfg.city} weather, a cat napping on the sill, a shelf with one book per language, and a ${cfg.signName} plaque on the wall.">
+<sub>The level is my real contribution grid; the ship eats every busy day.</sub>
 
-<p><b>${esc(cfg.positioning)}</b></p>
+${img('pilot', `${cfg.name}. ${cfg.bio || d.bio}`)}
 
-<p>${links}</p>
+${img('missions', `Top repositories by stars: ${d.list.map((r) => r.name).join(', ')}`)}
 
-</div>
+<p>${d.list.map((r) => link(r.name, r.url)).join(' · ')}</p>
 
-${section('heading-projects', 'Projects')}
+${img('powerups', `Languages: ${d.languages.map((l) => `${l.name} ${Math.round(l.share)}%`).join(', ')}`)}
 
-<table>
-${cfg.projects.map(project).join('\n')}
-</table>
+${img('flightlog', `Current streak ${d.streak} days, best ${d.best} days`)}
 
-${(cfg.teamWork ?? []).map((t) => `<p><b>Also: <a href="${t.url}">${esc(t.name)}</a></b>, ${esc(t.summary)}. ${esc(t.role)}</p>`).join('\n')}
-
-${section('heading-build', 'How I build and verify')}
-
-${cfg.practices.map((p) => `- **${p.title}.** ${p.text}`).join('\n')}
-
-${section('heading-stack', 'Stack')}
-
-${cfg.stack.map((t) => '<code>' + esc(t) + '</code>').join(' · ')}
+<p>${[link('GitHub', `https://github.com/${d.login}`), ...cfg.links.map((l) => link(l.label, l.url))].join(' · ')}</p>
 `;
 }
 
-const base = FIXTURE ? await loadFixture() : await fetchGitHub();
-const weather = FIXTURE ? base.weather : await fetchWeather();
+// ---------------- render ----------------
+const d = summarize(FIXTURE ? await loadFixture() : await fetchGitHub());
+const avatar = await fs.readFile(path.join(ROOT, 'art/avatar.webp'), 'base64');
 
 const files = {
-  'assets/scene.svg': scene({ weather, commits: base.commitsRecent, languages: base.languages, displayName: cfg.signName, city: cfg.city.replace(/ City$/, '') }),
-  'assets/heading-projects.svg': heading('Projects'),
-  'assets/heading-build.svg': heading('How I build'),
-  'assets/heading-stack.svg': heading('Stack'),
-  'README.md': readme(),
+  'assets/hero.svg': hero({ ...d, avatar }),
+  'assets/pilot.svg': pilot({ ...d, name: cfg.name, bio: cfg.bio || d.bio, city: cfg.city, avatar }),
+  'assets/missions.svg': missions(d.list),
+  'assets/powerups.svg': powerups(d.languages),
+  'assets/flightlog.svg': flightlog(d),
+  'README.md': readme(d),
 };
 
 await fs.mkdir(path.join(ROOT, 'assets'), { recursive: true });
