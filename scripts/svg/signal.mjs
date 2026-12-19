@@ -1,10 +1,10 @@
-// The profile cards: contribution-grid hero, pilot, missions, power-ups and flight log.
+// The profile cards: contribution-grid hero, pilot, missions, power-ups and achievements.
 import { esc, trunc, wrap, FONT, MONO, langColor } from './util.mjs';
 
 const W = 840;
 const C = {
   card: '#0a0c18', edge: '#1c2238', tile: '#11152a', text: '#e8ecf8', soft: '#8b93ad', dim: '#4d5570',
-  cyan: '#22d3ee', gold: '#facc15', eaten: '#141a33',
+  cyan: '#22d3ee', gold: '#facc15', pink: '#f472b6', eaten: '#141a33',
 };
 // contribution levels 0..4: still ahead of the ship, and already flown over
 const AHEAD = ['#12261f', '#0e4429', '#006d32', '#26a641', '#39d353'];
@@ -43,7 +43,7 @@ const face = (id, cx, cy, r, avatar) =>
   `<image href="data:image/webp;base64,${avatar}" x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r * 2}" clip-path="url(#${id})"/>`;
 
 // ---------- Hero: the ship flies the real contribution grid ----------
-export function hero({ login, weeks, year, score, streak, stars, followers, languages, avatar }) {
+export function hero({ login, weeks, year, score, streak, shipped, hackathons, languages, avatar }) {
   const H = 340, CELL = 11, STEP = 13;
   const cols = weeks.slice(-60);
   const gx = Math.round((W - (cols.length * STEP - 2)) / 2), gy = 56, gw = cols.length * STEP - 2;
@@ -69,7 +69,7 @@ export function hero({ login, weeks, year, score, streak, stars, followers, lang
     `<path d="M${gx - 40} ${sy - 5}h20M${gx - 48} ${sy}h30M${gx - 36} ${sy + 5}h16"/></g>` +
     `<circle cx="${gx}" cy="${sy}" r="15" fill="${C.card}" stroke="${C.cyan}" stroke-width="2"/>${face('ship', gx, sy, 12, avatar)}</g>`;
 
-  const tiles = [['LEVEL', String(year)], ['STREAK', `${fmt(streak)} DAYS`], ['STARS', fmt(stars)], ['FOLLOWERS', fmt(followers)]]
+  const tiles = [['LEVEL', String(year)], ['STREAK', `${fmt(streak)} DAYS`], ['SHIPPED', fmt(shipped)], ['HACKATHONS', fmt(hackathons)]]
     .map(([k, v], i) => {
       const x = 24 + i * 200;
       return rect(x, 170, 192, 60, C.tile, 8, ` stroke="${C.edge}"`) +
@@ -84,9 +84,11 @@ export function hero({ login, weeks, year, score, streak, stars, followers, lang
     px += w + 10;
   }
 
-  return open(H, `${login}: ${fmt(score)} contributions in ${year}, ${streak} day streak, ${stars} stars, ${followers} followers.`, css) +
+  return open(H, `${login}: ${fmt(score)} contributions in ${year}, ${streak} day streak, ${shipped} projects shipped, ${hackathons} hackathons.`, css) +
     label(24, 32, `SIGNAL RUN · @${login.toUpperCase()}`) +
     text(W - 24, 32, `HI-SCORE ${fmt(score)}`, { size: 11, fill: C.gold, weight: 700, mono: true, anchor: 'end', spacing: 2 }) +
+    text(W - 64 - `HI-SCORE ${fmt(score)}`.length * 8.6, 32, 'LIVES', { size: 11, fill: C.dim, weight: 700, mono: true, anchor: 'end', spacing: 2 }) +
+    text(W - 40 - `HI-SCORE ${fmt(score)}`.length * 8.6, 32.5, '♥♥', { size: 13, fill: C.pink, anchor: 'end', spacing: 2 }) +
     behind + ahead + `<svg x="0" y="0" width="${W}" height="${H}" overflow="hidden">${ship}</svg>` +
     tiles + label(24, 264, 'POWER-UPS', C.soft) + chips +
     `<path d="M24 294H${W - 24}" stroke="${C.edge}"/>` +
@@ -95,35 +97,44 @@ export function hero({ login, weeks, year, score, streak, stars, followers, lang
 }
 
 // ---------- Pilot ----------
-export function pilot({ name, bio, city, followers, repos, stars, avatar }) {
-  const H = 184;
-  const lines = wrap(bio, 72, 3).map((l, i) => text(28, 102 + i * 20, l, { size: 14, fill: '#c3c9dc' })).join('');
-  return open(H, `${name}. ${bio}`) +
-    label(28, 36, 'PILOT') + text(28, 72, name, { size: 28, weight: 800 }) + lines +
-    text(28, 164, `${city} · ${fmt(followers)} followers · ${fmt(repos)} repositories · ★ ${fmt(stars)} stars`, { size: 11, fill: C.soft, mono: true }) +
-    `<circle cx="${W - 96}" cy="92" r="55" fill="none" stroke="${C.cyan}" stroke-width="2"/>` + face('pilot', W - 96, 92, 51, avatar) +
+export function pilot({ name, tagline, bio, city, followers, repos, stars, avatar }) {
+  const H = 204;
+  const lines = wrap(bio, 72, 3).map((l, i) => text(28, 126 + i * 20, l, { size: 14, fill: '#c3c9dc' })).join('');
+  return open(H, `${name}. ${tagline} ${bio}`) +
+    label(28, 36, 'PILOT') + text(28, 72, name, { size: 28, weight: 800 }) +
+    text(28, 98, tagline, { size: 14, fill: C.gold, weight: 700, mono: true }) + lines +
+    text(28, 184, `${city} · ${fmt(followers)} followers · ${fmt(repos)} repositories · ★ ${fmt(stars)} stars`, { size: 11, fill: C.soft, mono: true }) +
+    `<circle cx="${W - 96}" cy="100" r="55" fill="none" stroke="${C.cyan}" stroke-width="2"/>` + face('pilot', W - 96, 100, 51, avatar) +
     '</svg>';
 }
 
-// ---------- Missions: repositories by stars ----------
+// ---------- Missions: hand-picked projects, objective and result ----------
 export function missions(list) {
-  const H = 68 + list.length * 36;
-  const rows = list.map((r, i) => {
-    const y = 76 + i * 36;
-    return (i ? `<path d="M28 ${y - 23}H${W - 28}" stroke="${C.edge}" stroke-opacity=".6"/>` : '') +
-      text(28, y, String(i + 1).padStart(2, '0'), { size: 11, fill: C.dim, mono: true }) +
-      badge(62, y - 12, r.language, r.color) +
-      text(88, y, trunc(r.name, 28), { size: 14, weight: 700 }) +
-      text(310, y, trunc(r.description || '', 66), { size: 12, fill: C.soft }) +
-      text(W - 28, y, `★ ${fmt(r.stars)}`, { size: 12, fill: C.cyan, weight: 700, mono: true, anchor: 'end' });
+  const ROW = 104, TW = 120, TH = 75;
+  const H = 60 + list.length * ROW;
+  const rows = list.map((m, i) => {
+    const y = 56 + i * ROW, tx = 28 + 34, x = tx + TW + 20;
+    const thumb = m.thumb
+      ? `<clipPath id="t${i}"><rect x="${tx}" y="${y + 6}" width="${TW}" height="${TH}" rx="6"/></clipPath>` +
+        `<image href="data:image/jpeg;base64,${m.thumb}" x="${tx}" y="${y + 6}" width="${TW}" height="${TH}" preserveAspectRatio="xMidYMid slice" clip-path="url(#t${i})"/>` +
+        rect(tx, y + 6, TW, TH, 'none', 6, ` stroke="${C.cyan}" stroke-opacity=".55"`)
+      : rect(tx, y + 6, TW, TH, C.tile, 6, ` stroke="${C.edge}"`) +
+        text(tx + TW / 2, y + 6 + TH / 2 + 5, 'TEAM', { size: 13, fill: C.gold, weight: 800, mono: true, anchor: 'middle', spacing: 3 });
+    const tag = m.team ? 'TEAM MISSION' : m.link;
+    return (i ? `<path d="M28 ${y - 6}H${W - 28}" stroke="${C.edge}" stroke-opacity=".6"/>` : '') +
+      text(28, y + 22, String(i + 1).padStart(2, '0'), { size: 11, fill: C.dim, mono: true }) + thumb +
+      text(x, y + 20, m.name, { size: 16, weight: 800 }) +
+      text(W - 28, y + 20, tag ? `${tag.toUpperCase()} ▸` : '', { size: 10, fill: C.cyan, weight: 700, mono: true, anchor: 'end', spacing: 1.5 }) +
+      label(x, y + 44, 'OBJECTIVE', C.dim) + text(x + 86, y + 44, trunc(m.objective, 82), { size: 12, fill: C.soft }) +
+      label(x, y + 66, 'RESULT', C.gold) + wrap(m.result, 82, 2).map((l, k) => text(x + 86, y + 66 + k * 17, l, { size: 12, fill: C.text })).join('');
   }).join('');
-  return open(H, `Top repositories by stars: ${list.map((r) => r.name).join(', ')}.`) + label(28, 36, 'MISSIONS · BY STARS') + rows + '</svg>';
+  return open(H, `Missions: ${list.map((m) => `${m.name}. Objective: ${m.objective} Result: ${m.result}`).join(' ')}`) +
+    label(28, 36, `MISSIONS · ${list.length} CLEARED`) + rows + '</svg>';
 }
 
-// ---------- Power-ups: language share ----------
-export function powerups(languages) {
-  const H = 68 + languages.length * 30;
-  const BX = 180, BW = 560;
+// ---------- Power-ups: language share, then the stack I reach for ----------
+export function powerups(languages, stack = []) {
+  const BX = 180, BW = 560, top = 68 + languages.length * 30;
   const rows = languages.map((l, i) => {
     const y = 66 + i * 30, w = Math.max(10, (BW * l.share) / Math.max(...languages.map((x) => x.share)));
     return badge(28, y - 12, l.name, l.color) + text(54, y, l.name, { size: 13, weight: 600 }) +
@@ -131,18 +142,38 @@ export function powerups(languages) {
       `<rect class="bar" style="animation-delay:${(i * 0.12).toFixed(2)}s" x="${BX}" y="${y - 9}" width="${w.toFixed(1)}" height="10" rx="5" fill="${BADGE[l.name]?.[1] ?? langColor(l.name, l.color)}"/>` +
       text(W - 28, y, `${Math.round(l.share)}%`, { size: 11, fill: C.soft, mono: true, anchor: 'end' });
   }).join('');
+
+  let chips = '', cx = 28, cy = top + 26;
+  for (const s of stack) {
+    const w = 22 + s.length * 7.4;
+    if (cx + w > W - 28) { cx = 28; cy += 36; }
+    chips += rect(cx, cy, w, 26, C.tile, 13, ` stroke="${C.edge}"`) + text(cx + w / 2, cy + 17, s, { size: 12, anchor: 'middle' });
+    cx += w + 8;
+  }
+  const H = stack.length ? cy + 46 : top;
   const css = `.bar{transform-box:fill-box;transform-origin:left;animation:grow 1s ease-out backwards}@keyframes grow{from{transform:scaleX(0)}}`;
-  return open(H, `Languages: ${languages.map((l) => `${l.name} ${Math.round(l.share)}%`).join(', ')}.`, css) +
-    label(28, 36, 'POWER-UPS') + rows + '</svg>';
+  return open(H, `Languages: ${languages.map((l) => `${l.name} ${Math.round(l.share)}%`).join(', ')}. Stack: ${stack.join(', ')}.`, css) +
+    label(28, 36, 'POWER-UPS') + rows +
+    (stack.length ? `<path d="M28 ${top - 4}H${W - 28}" stroke="${C.edge}"/>` + label(28, top + 14, 'LOADOUT', C.soft) + chips : '') +
+    '</svg>';
 }
 
-// ---------- Flight log: the last 26 weeks ----------
-export function flightlog({ weeks, streak, best, score }) {
-  const H = 184, CELL = 13, STEP = 16;
-  const cells = weeks.slice(-26).map((week, i) =>
-    week.map((d) => rect(28 + i * STEP, 56 + d.weekday * STEP, CELL, CELL, d.level ? AHEAD[d.level] : C.tile, 2)).join('')).join('');
-  const stats = [['CURRENT RUN', `${fmt(streak)} days`], ['BEST RUN', `${fmt(best)} days`], ['SCORE THIS YEAR', fmt(score)]]
-    .map(([k, v], i) => label(500, 62 + i * 42, k, C.soft) + text(500, 82 + i * 42, v, { size: 18, weight: 800 })).join('');
-  return open(H, `Last 26 weeks. Current streak ${streak} days, best ${best} days, ${fmt(score)} contributions this year.`) +
-    label(28, 36, 'FLIGHT LOG · 26 WEEKS') + cells + stats + '</svg>';
+// ---------- Achievements: how I build, and the project that earned each one ----------
+export function achievements(items) {
+  const ROW = 58, H = 64 + items.length * ROW;
+  const rows = items.map((a, i) => {
+    const y = 56 + i * ROW, x = 80;
+    const tagW = a.earnedBy ? 20 + a.earnedBy.length * 6.8 : 0, tx = x + a.title.length * 7.4 + 12;
+    return (i ? `<path d="M28 ${y - 8}H${W - 28}" stroke="${C.edge}" stroke-opacity=".6"/>` : '') +
+      rect(28, y + 2, 36, 36, C.tile, 8, ` stroke="${C.gold}" stroke-opacity=".7"`) +
+      text(46, y + 26, '★', { size: 18, fill: C.gold, anchor: 'middle' }) +
+      text(x, y + 16, a.title, { size: 14, weight: 700 }) +
+      (a.earnedBy ? rect(tx, y + 3, tagW, 18, C.tile, 9, ` stroke="${C.cyan}" stroke-opacity=".5"`) +
+        text(tx + tagW / 2, y + 15.5, a.earnedBy, { size: 10, fill: C.cyan, mono: true, anchor: 'middle' }) : '') +
+      text(x, y + 36, trunc(a.text, 104), { size: 12, fill: C.soft });
+  }).join('');
+  return open(H, `Achievements unlocked: ${items.map((a) => `${a.title}. ${a.text}`).join(' ')}`) +
+    label(28, 36, `ACHIEVEMENTS · ${items.length}/${items.length} UNLOCKED`) +
+    text(W - 28, 36, 'how I build', { size: 11, fill: C.dim, mono: true, anchor: 'end' }) +
+    rows + '</svg>';
 }
