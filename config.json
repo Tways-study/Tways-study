@@ -39,7 +39,9 @@
       },
       "objective": "A local-first clipboard manager for IT students: side panel plus desktop app.",
       "result": "v0.2.0 pre-release. Extension feature-complete; desktop app security-reviewed.",
-      "thumb": "art/shots/thumbs/moustache.jpg"
+      "short": "Local-first clipboard for IT students.",
+      "score": "v0.2.0",
+      "unit": "PRE-RELEASE"
     },
     {
       "name": "k-the-pixel-cat",
@@ -52,7 +54,9 @@
       },
       "objective": "A pixel-art cat that walks along your portfolio and reacts to visitors.",
       "result": "One web component, 18 states, zero dependencies, about 16 KB gzipped.",
-      "thumb": "art/shots/thumbs/k-the-pixel-cat.jpg"
+      "short": "A pixel cat that walks your portfolio.",
+      "score": "16 KB",
+      "unit": "GZIPPED"
     },
     {
       "name": "MedMinder",
@@ -65,7 +69,9 @@
       },
       "objective": "Help pharmacists and clinics stop tracking expiry dates by hand.",
       "result": "Deployed with expiry tiers, low-stock flags and a weekly email digest. CI on every push.",
-      "thumb": "art/shots/thumbs/medminder.jpg"
+      "short": "Expiry tracking for pharmacists and clinics.",
+      "score": "TESTED",
+      "unit": "ON EVERY PUSH"
     },
     {
       "name": "Basa",
@@ -78,8 +84,11 @@
         "url": "https://basa-chi.vercel.app"
       },
       "objective": "Digitize paper clinic charts with two AI readers and a human referee.",
-      "result": "252 unseen fields: 6 errors, 3 caught for review. Meta Global AI Developer Hackathon entry.",
-      "thumb": "art/shots/thumbs/basa.jpg"
+      "result": "6 errors from the main reader, 3 caught for review. Meta Global AI Developer Hackathon entry.",
+      "short": "Two AI readers, one human referee.",
+      "score": "252",
+      "unit": "UNSEEN FIELDS",
+      "crop": "art/shots/crops/basa.jpg"
     }
   ],
   "teamWork": [
@@ -89,7 +98,10 @@
       "summary": "a clinic system, our team entry for Hackiloilo 2026",
       "role": "I wrote most of the app, from the backend and offline sync to the front-desk and doctor flows.",
       "objective": "A clinic system for Hackiloilo 2026, built as a team.",
-      "result": "I wrote most of it: backend, offline sync, front-desk and doctor flows."
+      "result": "I wrote most of it: backend, offline sync, front-desk and doctor flows.",
+      "short": "Clinic system for Hackiloilo 2026.",
+      "score": "2026",
+      "unit": "HACKILOILO"
     }
   ],
   "practices": [
