@@ -132,16 +132,15 @@ function summarize(data) {
 }
 
 // ---------------- missions ----------------
-// Hand-picked from config.json (projects + team work), in missionOrder. Only the first
-// stage carries a screenshot: the one crisp preview in the detail panel.
+// Hand-picked from config.json (projects + team work), in missionOrder.
 async function loadMissions() {
   const all = [
-    ...cfg.projects.map((p) => ({ ...p, url: p.demo?.url, link: p.demo?.label, crop: p.crop })),
-    ...(cfg.teamWork ?? []).map((t) => ({ ...t, team: true })),
+    ...cfg.projects.map((p) => ({ name: p.name, objective: p.objective, result: p.result, url: p.demo?.url, link: p.demo?.label, thumb: p.thumb })),
+    ...(cfg.teamWork ?? []).map((t) => ({ name: t.name, objective: t.objective, result: t.result, url: t.url, team: true })),
   ];
-  const picked = cfg.missionOrder.map((n) => all.find((m) => m.name === n)).filter(Boolean);
-  const first = picked[0];
-  if (first?.crop) first.shot = await fs.readFile(path.join(ROOT, first.crop), 'base64');
+  const order = cfg.missionOrder ?? all.map((m) => m.name);
+  const picked = order.map((n) => all.find((m) => m.name === n)).filter(Boolean);
+  for (const m of picked) if (m.thumb) m.thumb = await fs.readFile(path.join(ROOT, m.thumb), 'base64');
   return picked;
 }
 
@@ -157,9 +156,9 @@ ${img('hero', `${cfg.name}'s contribution grid: ${d.score} contributions in ${d.
 
 ${img('pilot', `${cfg.name}. ${cfg.tagline} ${cfg.bio || d.bio}`)}
 
-${img('missions', `Missions: ${list.map((m) => `${m.name}. ${m.short} ${m.score} ${m.unit.toLowerCase()}.`).join(' ')} Current stage, ${list[0].name}. Objective: ${list[0].objective} Result: ${list[0].result}`)}
+${img('missions', `Missions: ${list.map((m) => `${m.name}. Objective: ${m.objective} Result: ${m.result}`).join(' ')}`)}
 
-<p>${list.map((m) => link(`${m.name} · ${m.team ? 'code' : m.link.toLowerCase()}`, m.url)).join('  |  ')}</p>
+<p>${list.map((m) => link(m.name, m.url)).join(' · ')}</p>
 <p><sub>More repos: ${d.list.map((r) => link(r.name, r.url)).join(' · ')}</sub></p>
 
 ${img('powerups', `Languages: ${d.languages.map((l) => `${l.name} ${Math.round(l.share)}%`).join(', ')}. Stack: ${cfg.stack.join(', ')}`)}
@@ -177,8 +176,8 @@ const list = await loadMissions();
 
 const files = {
   'assets/hero.svg': hero({ ...d, ...cfg.hud, avatar }),
-  'assets/pilot.svg': pilot({ ...d, name: cfg.name, tagline: cfg.tagline, bio: cfg.bio || d.bio, city: cfg.city, avatar }),
-  'assets/missions.svg': missions(list),
+  'assets/pilot.svg': pilot({ ...d, name: cfg.name, tagline: cfg.tagline, bio: cfg.bio || d.bio, city: cfg.city, nowPlaying: cfg.nowPlaying, avatar }),
+  'assets/missions.svg': missions(list.map((m) => ({ ...m }))),
   'assets/powerups.svg': powerups(d.languages, cfg.stack),
   'assets/achievements.svg': achievements(cfg.practices),
   'README.md': readme(d, list),

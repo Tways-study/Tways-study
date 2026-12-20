@@ -28,7 +28,7 @@ const text = (x, y, s, { size = 13, fill = C.text, weight = 400, mono = false, a
   `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" font-weight="${weight}"${mono ? ' class="m"' : ''}` +
   `${anchor ? ` text-anchor="${anchor}"` : ''}${spacing ? ` letter-spacing="${spacing}"` : ''}>${esc(s)}</text>`;
 
-const label = (x, y, s, fill = C.cyan, anchor) => text(x, y, s, { size: 11, fill, weight: 700, mono: true, spacing: 2, anchor });
+const label = (x, y, s, fill = C.cyan) => text(x, y, s, { size: 11, fill, weight: 700, mono: true, spacing: 2 });
 
 const rect = (x, y, w, h, fill, rx = 0, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"${extra}/>`;
 
@@ -96,58 +96,60 @@ export function hero({ login, weeks, year, score, streak, shipped, hackathons, l
     '</svg>';
 }
 
-// ---------- Pilot ----------
-export function pilot({ name, tagline, bio, city, followers, repos, stars, avatar }) {
-  const H = 204;
-  const lines = wrap(bio, 72, 3).map((l, i) => text(28, 126 + i * 20, l, { size: 14, fill: '#c3c9dc' })).join('');
-  return open(H, `${name}. ${tagline} ${bio}`) +
-    label(28, 36, 'PILOT') + text(28, 72, name, { size: 28, weight: 800 }) +
-    text(28, 98, tagline, { size: 14, fill: C.gold, weight: 700, mono: true }) + lines +
-    text(28, 184, `${city} · ${fmt(followers)} followers · ${fmt(repos)} repositories · ★ ${fmt(stars)} stars`, { size: 11, fill: C.soft, mono: true }) +
-    `<circle cx="${W - 96}" cy="100" r="55" fill="none" stroke="${C.cyan}" stroke-width="2"/>` + face('pilot', W - 96, 100, 51, avatar) +
-    '</svg>';
+// ---------- Pilot: a player card ----------
+// Rounded rect with the top-right corner cut off, used for the avatar frame.
+const notched = (x, y, w, h, n) =>
+  `M${x + 8} ${y}H${x + w - n}L${x + w} ${y + n}V${y + h - 8}Q${x + w} ${y + h} ${x + w - 8} ${y + h}H${x + 8}Q${x} ${y + h} ${x} ${y + h - 8}V${y + 8}Q${x} ${y} ${x + 8} ${y}Z`;
+
+export function pilot({ name, tagline, bio, city, followers, repos, stars, nowPlaying, avatar }) {
+  const H = 232, x0 = 204, TW = 112, GAP = 10;
+  const css = `.pulse{animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}`;
+  const tiles = [[fmt(followers), 'FOLLOWERS', C.text], [fmt(repos), 'REPOS', C.text], [fmt(stars), 'STARS', C.gold], [String(city).split(/[\s,]/)[0].toUpperCase(), 'HOME BASE', C.text]]
+    .map(([v, k, fill], i) => {
+      const x = x0 + i * (TW + GAP);
+      return rect(x, 144, TW, 56, C.tile, 10, ` stroke="${C.edge}"`) +
+        text(x + 14, 170, v, { size: v.length > 6 ? 17 : 20, fill, weight: 800, mono: true }) + label(x + 14, 188, k, C.dim).replace('font-size="11"', 'font-size="9"').replace('letter-spacing="2"', 'letter-spacing="1.3"');
+    }).join('');
+  const nx = x0 + 4 * (TW + GAP), nw = W - 24 - nx;
+  const now = nowPlaying
+    ? rect(nx, 144, nw, 56, C.gold, 10, ` fill-opacity=".07" stroke="${C.gold}" stroke-opacity=".4"`) +
+      `<circle class="pulse" cx="${nx + 16}" cy="166" r="3.5" fill="${C.gold}"/>` +
+      text(nx + 28, 170, 'NOW PLAYING', { size: 8.5, fill: C.gold, weight: 700, mono: true, spacing: 1.3 }) +
+      text(nx + 16, 190, trunc(nowPlaying, 11), { size: 15, weight: 700 })
+    : '';
+  return open(H, `${name}. ${tagline} ${bio}`, css, `<clipPath id="pilot"><path d="${notched(34, 34, 136, 136, 18)}"/></clipPath>`) +
+    `<path d="${notched(28, 28, 148, 148, 22)}" fill="${C.tile}" stroke="${C.cyan}" stroke-width="2"/>` +
+    `<image href="data:image/webp;base64,${avatar}" x="34" y="34" width="136" height="136" preserveAspectRatio="xMidYMid slice" clip-path="url(#pilot)"/>` +
+    rect(28, 184, 148, 22, C.cyan, 11, ` fill-opacity=".1" stroke="${C.cyan}" stroke-opacity=".6"`) +
+    text(102, 199, 'PLAYER 1', { size: 10, fill: C.cyan, weight: 700, mono: true, anchor: 'middle', spacing: 2 }) +
+    text(x0, 52, name, { size: 32, weight: 800 }) +
+    text(x0, 78, tagline, { size: 15, fill: C.gold, weight: 700, mono: true }) +
+    wrap(bio, 66, 2).map((l, i) => text(x0, 106 + i * 20, l, { size: 14.5, fill: C.soft })).join('') +
+    tiles + now + '</svg>';
 }
 
-// ---------- Missions: a level-select route; each stage carries its one real number ----------
+// ---------- Missions: hand-picked projects, objective and result ----------
 export function missions(list) {
-  const COLW = 144, GAP = 16, X0 = 28, pathY = 84, top = 128;
-  const cx = (i) => X0 + i * (COLW + GAP) + COLW / 2;
-  const dist = cx(list.length - 1) - cx(0);
-  const css = `.ship{animation:fly 9s linear infinite}@keyframes fly{0%{transform:translateX(0);opacity:0}6%{opacity:1}86%{transform:translateX(${dist}px);opacity:1}93%,100%{transform:translateX(${dist}px);opacity:0}}`;
-
-  let out = `<path d="M${cx(0)} ${pathY}H${cx(list.length - 1)}" stroke="${C.cyan}" stroke-opacity=".45" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>` +
-    `<g transform="translate(${cx(0)} ${pathY})"><g class="ship"><path d="M10 0L-8 -7L-4 0L-8 7Z" fill="${C.cyan}"/></g></g>`;
-  list.forEach((m, i) => {
-    const x = X0 + i * (COLW + GAP), cur = i === 0, tag = m.team ? 'TEAM' : m.link.toUpperCase();
-    out += `<circle cx="${cx(i)}" cy="${pathY}" r="15" fill="${cur ? C.gold : C.card}" stroke="${cur ? C.gold : C.cyan}" stroke-width="2"/>` +
-      `<path d="M${cx(i) - 6} ${pathY + 1}l4.5 4.5 8-9" fill="none" stroke="${cur ? C.card : C.cyan}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>` +
-      `<path d="M${cx(i)} ${pathY + 15}V${top - 6}" stroke="${cur ? C.gold : C.edge}" stroke-width="1.5"/>` +
-      text(x, top + 26, m.name, { size: 18, weight: 800 }) +
-      wrap(m.short, 21, 3).map((l, k) => text(x, top + 49 + k * 19, l, { size: 14, fill: C.soft })).join('') +
-      `<path d="M${x} ${top + 112}H${x + COLW}" stroke="${C.edge}"/>` +
-      text(x, top + 145, m.score, { size: 28, fill: cur ? C.gold : C.text, weight: 800, mono: true }) +
-      label(x, top + 167, m.unit, C.soft) +
-      label(x, top + 199, tag) + `<path d="M${x + tag.length * 8.6 + 1} ${top + 191}l6 4-6 4z" fill="${C.cyan}"/>`;
-  });
-
-  // the stage that is playing now: one crisp preview, its objective and its result
-  const m = list[0], py = top + 224, imgH = 200, ph = imgH + 32;
-  const obj = wrap(m.objective, 52, 3), oy = py + 92, ry = oy + obj.length * 20 + 16;
-  const panel = rect(28, py, 784, ph, C.tile, 14, ` stroke="${C.gold}" stroke-opacity=".5"`) +
-    (m.shot
-      ? `<clipPath id="stage"><rect x="44" y="${py + 16}" width="320" height="${imgH}" rx="8"/></clipPath>` +
-        `<image href="data:image/jpeg;base64,${m.shot}" x="44" y="${py + 16}" width="320" height="${imgH}" preserveAspectRatio="xMidYMin slice" clip-path="url(#stage)"/>` +
-        rect(44, py + 16, 320, imgH, 'none', 8, ` stroke="${C.edge}"`)
-      : '') +
-    label(392, py + 38, 'CURRENT STAGE', C.gold) + text(392, py + 68, m.name, { size: 26, weight: 800 }) +
-    obj.map((l, k) => text(392, oy + k * 20, l, { size: 14, fill: C.soft })).join('') +
-    label(392, ry, 'RESULT', C.gold) +
-    wrap(m.result, 52, 3).map((l, k) => text(392, ry + 22 + k * 20, l, { size: 14 })).join('');
-
-  const H = py + ph + 26;
-  return open(H, `Missions: ${list.map((x) => `${x.name}. ${x.short} ${x.score} ${x.unit.toLowerCase()}.`).join(' ')} Current stage, ${m.name}. Objective: ${m.objective} Result: ${m.result}`, css) +
-    label(28, 36, 'MISSIONS · LEVEL SELECT') + label(W - 28, 36, `${list.length}/${list.length} CLEARED`, C.soft, 'end') +
-    out + panel + '</svg>';
+  const ROW = 104, TW = 120, TH = 75;
+  const H = 60 + list.length * ROW;
+  const rows = list.map((m, i) => {
+    const y = 56 + i * ROW, tx = 28 + 34, x = tx + TW + 20;
+    const thumb = m.thumb
+      ? `<clipPath id="t${i}"><rect x="${tx}" y="${y + 6}" width="${TW}" height="${TH}" rx="6"/></clipPath>` +
+        `<image href="data:image/jpeg;base64,${m.thumb}" x="${tx}" y="${y + 6}" width="${TW}" height="${TH}" preserveAspectRatio="xMidYMid slice" clip-path="url(#t${i})"/>` +
+        rect(tx, y + 6, TW, TH, 'none', 6, ` stroke="${C.cyan}" stroke-opacity=".55"`)
+      : rect(tx, y + 6, TW, TH, C.tile, 6, ` stroke="${C.edge}"`) +
+        text(tx + TW / 2, y + 6 + TH / 2 + 5, 'TEAM', { size: 13, fill: C.gold, weight: 800, mono: true, anchor: 'middle', spacing: 3 });
+    const tag = m.team ? 'TEAM MISSION' : m.link;
+    return (i ? `<path d="M28 ${y - 6}H${W - 28}" stroke="${C.edge}" stroke-opacity=".6"/>` : '') +
+      text(28, y + 22, String(i + 1).padStart(2, '0'), { size: 11, fill: C.dim, mono: true }) + thumb +
+      text(x, y + 20, m.name, { size: 16, weight: 800 }) +
+      text(W - 28, y + 20, tag ? `${tag.toUpperCase()} ▸` : '', { size: 10, fill: C.cyan, weight: 700, mono: true, anchor: 'end', spacing: 1.5 }) +
+      label(x, y + 44, 'OBJECTIVE', C.dim) + text(x + 86, y + 44, trunc(m.objective, 82), { size: 12, fill: C.soft }) +
+      label(x, y + 66, 'RESULT', C.gold) + wrap(m.result, 82, 2).map((l, k) => text(x + 86, y + 66 + k * 17, l, { size: 12, fill: C.text })).join('');
+  }).join('');
+  return open(H, `Missions: ${list.map((m) => `${m.name}. Objective: ${m.objective} Result: ${m.result}`).join(' ')}`) +
+    label(28, 36, `MISSIONS · ${list.length} CLEARED`) + rows + '</svg>';
 }
 
 // ---------- Power-ups: language share, then the stack I reach for ----------
