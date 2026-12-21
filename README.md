@@ -19,7 +19,7 @@
 
 <h3><picture><source media="(max-width: 600px)" srcset="assets/section-activity-phone.svg"><img src="assets/section-activity.svg" width="100%" alt="Contribution activity"></picture></h3>
 
-<p><picture><source media="(max-width: 600px)" srcset="assets/activity-phone.svg"><img src="assets/activity.svg" width="100%" alt="@Tways-study: 2,340 contributions in 2026. Current streak 10 days, longest 91 days. An ASCII spaceship shoots at the 12 busiest weeks shown."></picture></p>
+<p><picture><source media="(max-width: 600px)" srcset="assets/activity-phone.svg"><img src="assets/activity.svg" width="100%" alt="@Tways-study: 2,343 contributions in 2026. Current streak 10 days, longest 91 days. An ASCII spaceship shoots at the 12 busiest weeks shown."></picture></p>
 
 <h3><picture><source media="(max-width: 600px)" srcset="assets/section-stack-phone.svg"><img src="assets/section-stack.svg" width="100%" alt="Languages and stack"></picture></h3>
 
