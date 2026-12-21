@@ -8,7 +8,7 @@
 
 <h3><picture><source media="(max-width: 600px)" srcset="assets/section-missions-phone.svg"><img src="assets/section-missions.svg" width="100%" alt="Missions"></picture></h3>
 
-<p><a href="https://basa-chi.vercel.app"><picture><source media="(max-width: 600px)" srcset="assets/mission-basa-phone.svg"><img src="assets/mission-basa.svg" width="100%" alt="Basa, live app. Objective: Digitize paper clinic charts with two AI readers and a human referee. Result: 252 unseen fields: 6 errors, 3 caught for review. Not shown to beat a single read on accuracy. Meta Global AI Developer Hackathon entry. A green-tinted screenshot of the app shows a chart review screen."></picture></a></p>
+<p><a href="https://basa-chi.vercel.app"><picture><source media="(max-width: 600px)" srcset="assets/mission-basa-phone.svg"><img src="assets/mission-basa.svg" width="100%" alt="Basa, live app. Objective: Digitize paper clinic charts with two AI readers and a human referee. Result: 252 unseen fields: 6 errors, 3 caught for review. Not shown to beat a single read on accuracy. Meta Global AI Developer Hackathon entry."></picture></a></p>
 
 <p><a href="https://med-minder-teal.vercel.app"><picture><source media="(max-width: 600px)" srcset="assets/mission-medminder-phone.svg"><img src="assets/mission-medminder.svg" width="418" alt="MedMinder, live app. Objective: Help pharmacists and clinics stop tracking expiry dates by hand. Result: Deployed with expiry tiers, low-stock flags and a weekly email digest. CI on every push."></picture></a>
 <a href="https://tways-study.github.io/mouStache/"><picture><source media="(max-width: 600px)" srcset="assets/mission-moustache-phone.svg"><img src="assets/mission-moustache.svg" width="418" alt="mouStache, website. Objective: A local-first clipboard manager for IT students: side panel plus desktop app. Result: v0.2.0 pre-release. Extension feature-complete; desktop app security-reviewed."></picture></a>
@@ -19,7 +19,7 @@
 
 <h3><picture><source media="(max-width: 600px)" srcset="assets/section-activity-phone.svg"><img src="assets/section-activity.svg" width="100%" alt="Contribution activity"></picture></h3>
 
-<p><picture><source media="(max-width: 600px)" srcset="assets/activity-phone.svg"><img src="assets/activity.svg" width="100%" alt="@Tways-study: 2,339 contributions in 2026. Current streak 10 days, longest 91 days. An ASCII spaceship shoots at the 12 busiest weeks shown."></picture></p>
+<p><picture><source media="(max-width: 600px)" srcset="assets/activity-phone.svg"><img src="assets/activity.svg" width="100%" alt="@Tways-study: 2,340 contributions in 2026. Current streak 10 days, longest 91 days. An ASCII spaceship shoots at the 12 busiest weeks shown."></picture></p>
 
 <h3><picture><source media="(max-width: 600px)" srcset="assets/section-stack-phone.svg"><img src="assets/section-stack.svg" width="100%" alt="Languages and stack"></picture></h3>
 
