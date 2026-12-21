@@ -138,12 +138,11 @@ function summarize(data) {
 // Hand-picked from config.json (projects + team work), in missionOrder.
 async function loadMissions() {
   const all = [
-    ...cfg.projects.map((p) => ({ name: p.name, objective: p.objective, result: p.result, url: p.demo?.url, link: p.demo?.label, crop: p.crop })),
+    ...cfg.projects.map((p) => ({ name: p.name, objective: p.objective, result: p.result, url: p.demo?.url, link: p.demo?.label })),
     ...(cfg.teamWork ?? []).map((t) => ({ name: t.name, objective: t.objective, result: t.result, url: t.url, team: true })),
   ];
   const order = cfg.missionOrder ?? all.map((m) => m.name);
   const picked = order.map((n) => all.find((m) => m.name === n)).filter(Boolean);
-  for (const m of picked) if (m.crop) m.shot = await fs.readFile(path.join(ROOT, m.crop), 'base64');
   return picked;
 }
 
@@ -166,13 +165,10 @@ const SECTIONS = [
   { key: 'practices', title: 'How I build', note: 'and the project that shows it' },
 ];
 
-// "building" follows the most recently pushed public repo (team repos from config.json count too).
-// config.json's nowPlaying is only the fallback for offline previews and empty accounts.
-const building = [...d.list].filter((r) => r.pushedAt).sort((a, b) => b.pushedAt.localeCompare(a.pushedAt))[0]?.name ?? cfg.nowPlaying;
 const small = list.slice(1); // the half-width cards share one height, per width
 const lines = { [NARROW]: missionLines(small, NARROW), [PHONE]: missionLines(small, PHONE) };
 const readout = {
-  ...d, ...cfg.hud, name: cfg.name, bio, nowPlaying: building, city: cfg.city, today, portrait,
+  ...d, ...cfg.hud, name: cfg.name, bio, city: cfg.city, today, portrait,
   web: bare(cfg.links[0].url), sections: SECTIONS.map((s) => s.key),
 };
 

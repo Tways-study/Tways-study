@@ -43,7 +43,7 @@ function card(w, h, label, under, over, { css = '', rx = 10, gap = 0, scan = tru
 const bar = (w, h = 34) => `<path d="M1 ${h}V10a9 9 0 0 1 9-9H${w - 10}a9 9 0 0 1 9 9V${h}Z" fill="${C.bar}"/>` + rule(1, h, w - 1);
 
 // ---------- terminal window: portrait and system readout ----------
-export function terminal({ login, name, bio, nowPlaying, languages, repos, stars, followers, city, web, shipped, hackathons, today, portrait, sections }, w = W) {
+export function terminal({ login, name, bio, languages, repos, stars, followers, city, web, shipped, hackathons, today, portrait, sections }, w = W) {
   const wide = w === W, top = 46, lx = 14, lw = wide ? 400 : w - 28, rx = wide ? 426 : 14, rw = wide ? 400 : w - 28;
   const pw = lw - (wide ? 28 : 16), ph = pw / portrait.aspect, px = lx + (lw - pw) / 2, py = top + 14;
   const lh = ph / portrait.rows, size = (pw / portrait.cols / 0.6).toFixed(2);
@@ -64,7 +64,7 @@ export function terminal({ login, name, bio, nowPlaying, languages, repos, stars
   const x = rx + 18, vx = x + 92, room = fit(rx + rw - 14 - vx, 14);
   const one = (v) => [trunc(v, room)];
   const rows = [
-    ['name', one(name)], ['bio', balanced(bio, room, 6)], ['building', one(nowPlaying), C.amber],
+    ['name', one(name)], ['bio', balanced(bio, room, 6)],
     ['code', wrap(languages.slice(0, 3).map((l) => l.name).join(', '), room, 2)],
     ['shipped', wrap(`${fmt(shipped)} projects, ${fmt(hackathons)} hackathons`, room, 2)],
     ['github', [`${fmt(repos)} repos, ${fmt(stars)} stars`]], ['followers', [fmt(followers)]], ['city', one(city)], ['web', one(web), C.blue],

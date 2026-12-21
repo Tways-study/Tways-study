@@ -9,7 +9,6 @@
   "bio": "Sketching ideas into working software. Applied AI full-stack engineer from Iloilo City. Working on Gilayon right now.",
   "positioning": "I build local-first tools and AI apps that keep a person in control.",
   "tagline": "I build it, then I check it.",
-  "nowPlaying": "Gilayon",
   "hud": {
     "shipped": 4,
     "hackathons": 2
@@ -76,8 +75,7 @@
         "url": "https://basa-chi.vercel.app"
       },
       "objective": "Digitize paper clinic charts with two AI readers and a human referee.",
-      "result": "252 unseen fields: 6 errors, 3 caught for review. Not shown to beat a single read on accuracy. Meta Global AI Developer Hackathon entry.",
-      "crop": "art/shots/crops/basa.jpg"
+      "result": "252 unseen fields: 6 errors, 3 caught for review. Not shown to beat a single read on accuracy. Meta Global AI Developer Hackathon entry."
     }
   ],
   "teamWork": [
