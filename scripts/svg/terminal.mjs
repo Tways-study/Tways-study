@@ -80,7 +80,7 @@ export function terminal({ login, name, bio, languages, repos, stars, followers,
 
   const foot = rt + infoH + 12, H = foot + 30;
   const tabs = sections.join('  ·  ');
-  const label = `${name}, @${login}. ${bio} ${fmt(repos)} repositories, ${fmt(stars)} stars, ${fmt(followers)} followers. Portrait drawn in ASCII characters: a smiling person with dark hair, round glasses and a laptop.`;
+  const label = `${name}, @${login}. ${bio} ${fmt(repos)} repositories, ${fmt(stars)} stars, ${fmt(followers)} followers. Drawn in ASCII characters: K, a pixel-art cat, with a heart.`;
   return card(w, H, label,
     bar(w) + rect(lx, top, lw, paneH, C.pane, 4, ` stroke="${C.edge}"`) + rect(rx, rt, rw, infoH, C.pane, 4, ` stroke="${C.edge}"`) +
       `<path d="M1 ${foot}H${w - 1}V${H - 10}a9 9 0 0 1-9 9H10a9 9 0 0 1-9-9Z" fill="${C.bar}"/>` +

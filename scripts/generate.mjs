@@ -148,7 +148,7 @@ async function loadMissions() {
 
 // ---------------- cards ----------------
 const d = summarize(FIXTURE ? await loadFixture() : await fetchGitHub());
-const portrait = JSON.parse(await fs.readFile(path.join(ROOT, 'art/portrait.json'), 'utf8'));
+const portrait = JSON.parse(await fs.readFile(path.join(ROOT, 'art/cat.json'), 'utf8'));
 const list = await loadMissions();
 const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const bare = (url) => url.replace(/^(https?:\/\/|mailto:)/, '').replace(/\/$/, '');
