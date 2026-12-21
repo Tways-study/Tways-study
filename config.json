@@ -76,7 +76,8 @@
         "url": "https://basa-chi.vercel.app"
       },
       "objective": "Digitize paper clinic charts with two AI readers and a human referee.",
-      "result": "252 unseen fields: 6 errors, 3 caught for review. Meta Global AI Developer Hackathon entry."
+      "result": "252 unseen fields: 6 errors, 3 caught for review. Not shown to beat a single read on accuracy. Meta Global AI Developer Hackathon entry.",
+      "crop": "art/shots/crops/basa.jpg"
     }
   ],
   "teamWork": [

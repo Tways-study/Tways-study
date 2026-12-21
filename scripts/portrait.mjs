@@ -14,8 +14,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 const OPT = {
-  cols: 84, rows: 46,
-  crop: { x: 78, y: 18, w: 846, h: 926 }, // of the 1024px avatar: hair down to the hands
+  cols: 76, rows: 36,
+  crop: { x: 180, y: 150, w: 680, h: 660 }, // of the 1024px avatar: forehead to chest, so the face leads
 };
 
 // Runs inside the browser.
