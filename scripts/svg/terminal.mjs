@@ -42,22 +42,49 @@ function card(w, h, label, under, over, { css = '', rx = 10, gap = 0, scan = tru
 }
 const bar = (w, h = 34) => `<path d="M1 ${h}V10a9 9 0 0 1 9-9H${w - 10}a9 9 0 0 1 9 9V${h}Z" fill="${C.bar}"/>` + rule(1, h, w - 1);
 
+/**
+ * Draw every distinct row of the frames once, and switch rows on and off as the timeline plays.
+ * Rows shown at the same times share a group. Without animation only frame 0 is visible.
+ */
+function animate({ rows, loop, timeline, frames }, row) {
+  const groups = new Map(); // when it shows, one 0/1 per timeline step, then its default → rows
+  for (let r = 0; r < rows; r++) {
+    for (const line of new Set(frames.map((f) => f.chars[r]))) {
+      const has = (f) => (f.chars[r] === line ? '1' : '0'), still = has(frames[0]) === '1';
+      const key = timeline.map(([, i]) => has(frames[i])).join('') + (still ? '1' : '0');
+      groups.set(key, (groups.get(key) ?? '') + row(r, line, frames.find((f) => f.chars[r] === line).tones[r], still));
+    }
+  }
+  let css = '', art = '', n = 0;
+  for (const [key, svg] of groups) {
+    if (!key.includes('0')) { art += svg; continue; } // never changes
+    const state = (i) => `{visibility:${key[i] === '1' ? 'visible' : 'hidden'}}`;
+    const steps = timeline.map(([ms], i) => (!i || key[i] !== key[i - 1] ? `${+((ms / loop) * 100).toFixed(3)}%${state(i)}` : '')).join('');
+    css += `.k${n}{animation:k${n} ${loop / 1000}s step-end infinite}@keyframes k${n}{${steps}}`;
+    art += `<g class="k${n++}"${key.at(-1) === '1' ? '' : ' visibility="hidden"'}>${svg}</g>`;
+  }
+  return { css, art };
+}
+
 // ---------- terminal window: portrait and system readout ----------
 export function terminal({ login, name, bio, languages, repos, stars, followers, city, web, shipped, hackathons, today, portrait, sections }, w = W) {
   const wide = w === W, top = 46, lx = 14, lw = wide ? 400 : w - 28, rx = wide ? 426 : 14, rw = wide ? 400 : w - 28;
   const pw = lw - (wide ? 28 : 16), ph = pw / portrait.aspect, px = lx + (lw - pw) / 2, py = top + 14;
   const lh = ph / portrait.rows, size = (pw / portrait.cols / 0.6).toFixed(2);
 
-  // Every row is stretched to exactly `pw`, so the face keeps its shape in any monospace font.
-  const art = portrait.chars.map((line, r) => {
-    const runs = [];
+  // Every row is stretched to exactly its own width, so the cat keeps its shape in any monospace font.
+  const cw = pw / portrait.cols;
+  const row = (r, chars, tones, still) => {
+    const line = chars.trim(), from = chars.indexOf(line), runs = [];
+    if (!line) return '';
     [...line].forEach((ch, c) => {
-      const t = +portrait.tones[r][c], last = runs.at(-1);
+      const t = +tones[from + c], last = runs.at(-1);
       if (last && (last.t === t || ch === ' ')) last.s += ch; else runs.push({ t, s: ch });
     });
-    return `<text class="p" style="animation-delay:${(r * 0.028).toFixed(2)}s" x="${px}" y="${(py + (r + 0.8) * lh).toFixed(1)}" textLength="${pw}" lengthAdjust="spacingAndGlyphs">` +
-      runs.map((k) => `<tspan${k.t ? ` fill="${TONE[k.t]}"` : ''}>${esc(k.s).replace(/ /g, '\u00a0')}</tspan>`).join('') + '</text>';
-  }).join('');
+    return `<text${still ? ` class="p" style="animation-delay:${(r * 0.028).toFixed(2)}s"` : ''} x="${+(px + from * cw).toFixed(2)}" y="${(py + (r + 0.8) * lh).toFixed(1)}" textLength="${+(line.length * cw).toFixed(2)}" lengthAdjust="spacingAndGlyphs">` +
+      runs.map((k) => [k.t, esc(k.s).replace(/ /g, '\u00a0')]).map(([t, s]) => (t === 4 ? s : `<tspan class="t${t}">${s}</tspan>`)).join('') + '</text>';
+  };
+  const { css: moves, art } = animate(portrait, row);
 
   const who = py + ph + 30, paneH = who + 38 - top;
   const rt = wide ? top : top + paneH + 12; // the readout sits beside the portrait, or under it
@@ -80,21 +107,21 @@ export function terminal({ login, name, bio, languages, repos, stars, followers,
 
   const foot = rt + infoH + 12, H = foot + 30;
   const tabs = sections.join('  ·  ');
-  const label = `${name}, @${login}. ${bio} ${fmt(repos)} repositories, ${fmt(stars)} stars, ${fmt(followers)} followers. Drawn in ASCII characters: K, a pixel-art cat, with a heart.`;
+  const label = `${name}, @${login}. ${bio} ${fmt(repos)} repositories, ${fmt(stars)} stars, ${fmt(followers)} followers. Drawn in ASCII characters: K, a pixel-art cat with a heart, wagging its tail and hopping.`;
   return card(w, H, label,
     bar(w) + rect(lx, top, lw, paneH, C.pane, 4, ` stroke="${C.edge}"`) + rect(rx, rt, rw, infoH, C.pane, 4, ` stroke="${C.edge}"`) +
       `<path d="M1 ${foot}H${w - 1}V${H - 10}a9 9 0 0 1-9 9H10a9 9 0 0 1-9-9Z" fill="${C.bar}"/>` +
       `<path d="M1 ${foot}H98V${H - 1}H10a9 9 0 0 1-9-9Z" fill="${C.green}"/>`,
     [C.coral, C.amber, C.green].map((f, i) => `<circle cx="${20 + i * 17}" cy="17.5" r="5" fill="${f}"/>`).join('') +
       text(w / 2, 22, trunc(`${login}@github: ~/profile`, fit(w - 160, 13)), { size: 13, fill: C.soft, anchor: 'middle' }) +
-      `<g font-size="${size}" font-weight="700">${art}</g>` +
+      `<g font-size="${size}" font-weight="700" fill="${TONE[4]}">${art}</g>` +
       text(px, who, '$ whoami', { fill: C.green }) + text(px, who + 22, trunc(login, fit(pw - 16, 14)), { bold: true }) +
       `<rect class="cur" x="${px}" y="${who + 10}" width="9" height="15" fill="${C.green}" transform="translate(${(width(trunc(login, fit(pw - 16, 14)), 14) + 6).toFixed(0)} 0)"/>` +
       text(x, rt + 30, trunc(`${login}@github`, fit(rx + rw - 18 - x, 16)), { size: 16, fill: C.blue, bold: true }) + rule(x, rt + 46, rx + rw - 18) +
       info +
       text(49, foot + 20, 'profile', { size: 13, fill: C.bg, bold: true, anchor: 'middle' }) +
       (wide ? text(114, foot + 20, tabs, { size: 13 }) : '') + text(w - 14, foot + 20, `updated ${today}`, { size: 13, fill: C.soft, anchor: 'end' }),
-    { css: `.p{animation:print .5s ease-out backwards}@keyframes print{from{opacity:.25}}.cur{animation:blink 1.1s steps(2,jump-none) 8}@keyframes blink{to{opacity:0}}` });
+    { css: `.p{animation:print .5s ease-out backwards}@keyframes print{from{opacity:.25}}.cur{animation:blink 1.1s steps(2,jump-none) 8}@keyframes blink{to{opacity:0}}.t2{fill:${TONE[2]}}${moves}` });
 }
 
 // ---------- link button ----------
